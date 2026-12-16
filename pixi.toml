@@ -1,0 +1,80 @@
+[project]
+name = "map-density-selection"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+# Default environment: density selection, evaluation, baselines, figures and tables (CPU)
+[dependencies]
+python = ">=3.10"
+numpy = "*"
+scipy = "*"
+matplotlib = "*"
+pillow = "*"
+scikit-learn = "*"
+clarabel = ">=0.11.1,<0.12"
+
+[activation.env]
+PYTHONPATH = "$PIXI_PROJECT_ROOT"   # the map_density package, for the scripts in subfolders
+
+# ---------------------------------------------------------------------------
+# Steps of the pipeline (Figure 3 and Table I). Extra arguments are passed to the script, e.g.
+#   pixi run select --datasets ORC --methods megaloc
+# `pixi run reproduce` runs every step for every dataset and VPR method.
+# ---------------------------------------------------------------------------
+[tasks]
+select = { cmd = "python select_density.py", description = "Phase 1: estimate Local Recall@1 and select the map density" }
+evaluate = { cmd = "python evaluate_on_query.py", description = "Phase 2: evaluate the selected maps on the query" }
+baselines = { cmd = "python run_baselines.py", description = "Network-flow and BSF baselines" }
+results = { cmd = "python make_results.py", description = "Figure 3, Table I and the sampling maps" }
+reproduce = { depends-on = ["extract", "select", "evaluate", "baselines", "results"], description = "All steps" }
+# runs extract_vpr_features.py, which restarts itself in the vpr-eval (GPU) environment
+extract = { cmd = "python extract_vpr_features.py", description = "VPR descriptors and distance matrices (GPU)" }
+
+# ---------------------------------------------------------------------------
+# Optional: the MOSEK solver for the network-flow baseline (needs a MOSEK license; Clarabel is the default)
+#   pixi run -e mosek baselines --flow-solver mosek
+# ---------------------------------------------------------------------------
+[feature.mosek.pypi-dependencies]
+mosek = "*"
+
+# ---------------------------------------------------------------------------
+# Descriptor extraction with the VPR-methods-evaluation submodule (GPU PyTorch stack). Isolated from the default
+# environment (no-default-feature) so the two never co-solve.
+#   pixi run extract [--datasets ORC] [--methods megaloc]
+#   pixi run -e vpr-eval vpr-eval --method=... --database_folder=... --queries_folder=...
+# ---------------------------------------------------------------------------
+[feature.vpr-eval]
+channels = ["conda-forge"]
+system-requirements = { cuda = "12.0" }
+
+[feature.vpr-eval.dependencies]
+python = "3.12.*"
+pytorch-gpu = "*"
+torchvision = "*"
+faiss-gpu = "*"
+numpy = "*"
+pillow = "*"
+scikit-learn = "*"
+scipy = "*"
+tqdm = "*"
+loguru = "*"
+gdown = "<5"
+huggingface_hub = "*"
+safetensors = "*"
+# needed by torch.hub-loaded models (SALAD, ...)
+einops = "*"
+fast-pytorch-kmeans = "*"
+pytorch-lightning = ">=2.6.6,<3"
+pytorch-metric-learning = ">=2.9.0,<3"
+
+# apgem.py adds this dir to sys.path relative to the CWD, which breaks when main.py is run from outside
+# VPR-methods-evaluation/, so add it absolutely.
+[feature.vpr-eval.activation.env]
+PYTHONPATH = "$PIXI_PROJECT_ROOT/third_party/VPR-methods-evaluation/third_party/deep-image-retrieval:$PIXI_PROJECT_ROOT"
+
+[feature.vpr-eval.tasks]
+vpr-eval = { cmd = "python main.py", cwd = "third_party/VPR-methods-evaluation" }
+
+[environments]
+mosek = ["mosek"]
+vpr-eval = { features = ["vpr-eval"], no-default-feature = true }

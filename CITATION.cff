@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Automatic Map Density Selection for Locally-Performant Visual Place Recognition"
+authors:
+  - family-names: Hussaini
+    given-names: Somayeh
+  - family-names: Fischer
+    given-names: Tobias
+  - family-names: Milford
+    given-names: Michael
+repository-code: "https://github.com/QVPR/VPR-map-density"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Automatic Map Density Selection for Locally-Performant Visual Place Recognition"
+  authors:
+    - family-names: Hussaini
+      given-names: Somayeh
+    - family-names: Fischer
+      given-names: Tobias
+    - family-names: Milford
+      given-names: Michael
+  journal: "arXiv preprint arXiv:2602.21473"
+  year: 2026
+  url: "https://arxiv.org/abs/2602.21473"
+  identifiers:
+    - type: other
+      value: "arXiv:2602.21473"

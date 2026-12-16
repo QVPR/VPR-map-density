@@ -1,0 +1,6 @@
+[submodule "VPR-methods-evaluation"]
+	path = third_party/VPR-methods-evaluation
+	url = https://github.com/gmberton/VPR-methods-evaluation.git
+[submodule "third_party/image_navigation_python"]
+	path = third_party/image_navigation_python
+	url = https://github.com/janinethoma/image_navigation_python.git
